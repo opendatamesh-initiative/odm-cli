@@ -3,6 +3,7 @@ package org.opendatamesh.cli.commands.local.init;
 import com.google.common.collect.Lists;
 import org.opendatamesh.cli.commands.PicoCliCommandBuilder;
 import org.opendatamesh.cli.configs.OdmCliConfiguration;
+import org.opendatamesh.cli.configs.template.TemplateTeam;
 import org.opendatamesh.cli.usecases.init.DataProductDescriptorInitializerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -44,6 +45,8 @@ public class InitCommandBuilder implements PicoCliCommandBuilder {
                 order -> handleDescriptorDescriptionParam(executor, spec, order),
                 order -> handleDescriptorOwnerIdParam(executor, spec, order),
                 order -> handleDescriptorOwnerNameParam(executor, spec, order),
+                order -> handleDescriptorTeamIdParam(executor, spec, order),
+                order -> handleDescriptorTeamNameParam(executor, spec, order),
                 order -> handleOutputFileParam(executor, spec, order),
                 order -> handleForceParam(executor, spec, order)
         ));
@@ -214,6 +217,48 @@ public class InitCommandBuilder implements PicoCliCommandBuilder {
                 })
                 .build();
         spec.addOption(descriptorOwnerNameOption);
+    }
+
+    private void handleDescriptorTeamIdParam(InitCommandExecutor executor, CommandLine.Model.CommandSpec spec, int order) {
+        TemplateTeam templateTeam = configuration.getTemplate().getTeam();
+        CommandLine.Model.OptionSpec descriptorTeamIdOption = CommandLine.Model.OptionSpec
+                .builder("--teamId")
+                .order(order)
+                .description("Id of the team of the data product (Blindata team code). When set, the descriptor gets an info.team with the owner as member")
+                .paramLabel("teamId")
+                .required(false)
+                .defaultValue(templateTeam != null ? templateTeam.getId() : null)
+                .type(String.class)
+                .setter(new CommandLine.Model.ISetter() {
+                    @Override
+                    public <T> T set(T value) {
+                        executor.setImportSchemaCommandParam("teamId", (String) value);
+                        return value;
+                    }
+                })
+                .build();
+        spec.addOption(descriptorTeamIdOption);
+    }
+
+    private void handleDescriptorTeamNameParam(InitCommandExecutor executor, CommandLine.Model.CommandSpec spec, int order) {
+        TemplateTeam templateTeam = configuration.getTemplate().getTeam();
+        CommandLine.Model.OptionSpec descriptorTeamNameOption = CommandLine.Model.OptionSpec
+                .builder("--teamName")
+                .order(order)
+                .description("Name of the team of the data product (used only with --teamId)")
+                .paramLabel("teamName")
+                .required(false)
+                .defaultValue(templateTeam != null ? templateTeam.getName() : null)
+                .type(String.class)
+                .setter(new CommandLine.Model.ISetter() {
+                    @Override
+                    public <T> T set(T value) {
+                        executor.setImportSchemaCommandParam("teamName", (String) value);
+                        return value;
+                    }
+                })
+                .build();
+        spec.addOption(descriptorTeamNameOption);
     }
 
     private void handleOutputFileParam(InitCommandExecutor executor, CommandLine.Model.CommandSpec spec, int order) {

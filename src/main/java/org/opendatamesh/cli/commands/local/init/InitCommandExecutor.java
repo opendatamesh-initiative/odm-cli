@@ -49,6 +49,8 @@ public class InitCommandExecutor extends PicoCliCommandExecutor {
                 importSchemaCommandParams.get("description"),
                 importSchemaCommandParams.get("ownerId"),
                 importSchemaCommandParams.get("ownerName"),
+                importSchemaCommandParams.get("teamId"),
+                importSchemaCommandParams.get("teamName"),
                 importSchemaCommandParams.get("outputFile"),
                 importSchemaCommandParams.containsKey("force")
         );

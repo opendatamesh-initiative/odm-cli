@@ -8,6 +8,8 @@
 
 This command initializes a new data product descriptor template with the given domain and name. The template can be customized using optional parameters. The initialized descriptor is stored in a JSON or YAML file.
 
+The descriptor follows the DPDS specification version `1.1.0` (`dataProductDescriptor: 1.1.0`).
+
 ## Options
 
 | Option                | Default                                          | Description                                                                                                                              |
@@ -20,6 +22,8 @@ This command initializes a new data product descriptor template with the given d
 | `--description`       | null                                             | Optional: A brief description of the data product. Default is null.                                                                      |
 | `--ownerId`           | Collected from the CLI configuration (if provided) | Optional: The ID of the owner of the data product. If not provided, this will be loaded from the CLI configurations.                     |
 | `--ownerName`          | Collected from the CLI configuration (if provided) | Optional: The name of the owner of the data product. If not provided, this will be loaded from the CLI configurations.                   |
+| `--teamId`             | Collected from the CLI configuration (if provided) | Optional: The ID of the team of the data product (the Blindata team code). When set, the descriptor gets an `info.team` object (DPDS 1.1.0) with the owner as its first member, with role `owner`. If not provided, this will be loaded from the CLI configurations. |
+| `--teamName`           | Collected from the CLI configuration (if provided) | Optional: The display name of the team. Used only together with `--teamId`.                                                          |
 | `--outputFile`         | `./data-product-descriptor.json`                   | Optional: Specifies the path where the template will be stored, either a json or a yaml file. Default is `./data-product-descriptor.json`. |
 | `--force`              | false                                            | Optional: Forces the overwriting of the output file if it already exists.                                                                |
 
@@ -69,6 +73,40 @@ odmcli local init \
   --outputFile ./customer-engagement-template.json
 ```
 
+
+### Initialize a Data Product Descriptor with a Team
+
+```bash
+odmcli local init \
+  --domain sales \
+  --name sales-orders \
+  --ownerId "john.doe@company.com" \
+  --ownerName "John Doe" \
+  --teamId sales-analytics \
+  --teamName "Sales Analytics"
+```
+
+The generated `info` section contains:
+
+```json
+"owner": {
+  "id": "john.doe@company.com",
+  "name": "John Doe"
+},
+"team": {
+  "id": "sales-analytics",
+  "name": "Sales Analytics",
+  "members": [
+    {
+      "username": "john.doe@company.com",
+      "name": "John Doe",
+      "role": "owner"
+    }
+  ]
+}
+```
+
+Other members (e.g. role `data steward` or `technical owner`) can be added to `members` by editing the descriptor.
 
 ### Force Overwriting of the Output File
 

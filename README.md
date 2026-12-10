@@ -114,6 +114,9 @@ cli:
     owner:
       id: "ownerId"
       name: "ownerName"
+    team:
+      id: "teamId"
+      name: "teamName"
   <customEnv>:
     <customEnvField>: <customEnvValue>
 extensions:
@@ -135,6 +138,7 @@ Where:
     - **driver**: the driver name (if required for the connection).
 - **cli.template**:
   - **owner**: the default owner for data products.
+  - **team**: the default team for data products (optional; `id` is the Blindata team code).
 - **\<customEnv>**: section for additional default values used by CLI extensions.
 - **extensions**: configuration for automatically downloading CLI extensions jar files.
     - **name**: the name of the extension (should be unique).
