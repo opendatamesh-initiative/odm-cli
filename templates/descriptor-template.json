@@ -1,5 +1,5 @@
 {
-    "dataProductDescriptor": "1.0.0",
+    "dataProductDescriptor": "1.1.0",
     "info": {
         "displayName": "{info.displayName}",
         "fullyQualifiedName": "urn:dpds:{namespace}:dataproducts:{product-name}:1",
@@ -11,6 +11,17 @@
         "owner": {
             "id": "{info.owner.id}",
             "name": "{info.owner.name}"
+        },
+        "team": {
+            "id": "{info.team.id}",
+            "name": "{info.team.name}",
+            "members": [
+                {
+                    "username": "{info.owner.id}",
+                    "name": "{info.owner.name}",
+                    "role": "owner"
+                }
+            ]
         }
     },
     "interfaceComponents": {

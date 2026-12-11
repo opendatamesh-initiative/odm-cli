@@ -1,4 +1,6 @@
 package org.opendatamesh.cli.usecases.init;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.opendatamesh.cli.utils.usecases.UseCase;
 import org.opendatamesh.dpds.model.DataProductVersion;
 import org.opendatamesh.dpds.model.components.Components;
@@ -15,6 +17,8 @@ import java.util.regex.Pattern;
 class DataProductDescriptorInitializer implements UseCase {
 
     private static final Pattern MAJOR_VERSION_PATTERN = Pattern.compile("^(\\d+)");
+    static final String DPDS_VERSION = "1.1.0";
+    private static final String OWNER_TEAM_ROLE = "owner";
 
     private final DataProductDescriptorInitializerCommand command;
     private final DataProductDescriptorInitializerPresenter presenter;
@@ -39,6 +43,7 @@ class DataProductDescriptorInitializer implements UseCase {
 
     private DataProductVersion createDefaultDataProductVersionFile() {
         DataProductVersion descriptor = new DataProductVersion();
+        descriptor.setDataProductDescriptor(DPDS_VERSION);
         descriptor.setInfo(createDefaultInfo());
         descriptor.setInterfaceComponents(new InterfaceComponents());
         descriptor.setInternalComponents(new InternalComponents());
@@ -62,6 +67,10 @@ class DataProductDescriptorInitializer implements UseCase {
         infoOwner.setName(command.ownerName() != null ? command.ownerName() : "{defaultOwnerName}");
         descriptorInfo.setOwner(infoOwner);
 
+        if (hasText(command.teamId())) {
+            descriptorInfo.addAdditionalProperty("team", createTeam(infoOwner));
+        }
+
         if (command.displayName() != null) {
             descriptorInfo.setDisplayName(command.displayName());
         } else {
@@ -76,6 +85,24 @@ class DataProductDescriptorInitializer implements UseCase {
 
         return descriptorInfo;
 
+    }
+
+    // DPDS 1.1.0 info.team. The parser model has no Team class yet: the team is kept as a raw JSON property of info.
+    private ObjectNode createTeam(Owner owner) {
+        ObjectNode team = JsonNodeFactory.instance.objectNode();
+        team.put("id", command.teamId());
+        if (hasText(command.teamName())) {
+            team.put("name", command.teamName());
+        }
+        ObjectNode ownerMember = team.putArray("members").addObject();
+        ownerMember.put("username", owner.getId());
+        ownerMember.put("name", owner.getName());
+        ownerMember.put("role", OWNER_TEAM_ROLE);
+        return team;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     //DPDS convention: urn:dpds:{domain}:dataproducts:{name}:{major version}, the version segment only when known

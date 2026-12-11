@@ -10,6 +10,8 @@ public record DataProductDescriptorInitializerCommand(
         String description,
         String ownerId,
         String ownerName,
+        String teamId,
+        String teamName,
         String outputFile,
         boolean force
 ) {

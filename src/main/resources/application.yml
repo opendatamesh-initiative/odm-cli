@@ -20,5 +20,8 @@ cli:
     owner:
       id: "testId"
       name: "456123"
+    team:
+      id: null
+      name: null
   env:
     custom: customVariable
